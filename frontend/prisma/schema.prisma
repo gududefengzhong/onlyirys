@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                 String         @id @default(cuid())
+  address            String         @unique
+  profileId          String?
+  displayName        String
+  tagline            String?
+  bio                String?
+  avatar             String?
+  minTip             String
+  gender             String?
+  age                Int?
+  occupation         String?
+  education          String?
+  contractStatus     ContractStatus @default(PENDING)
+  contractTxHash     String?
+  contractError      String?
+  lastContractTry    DateTime?
+  contractRetryCount Int            @default(0)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  lastSeen           DateTime       @default(now())
+  images             UserImage[]
+
+  @@map("users")
+}
+
+model UserImage {
+  id     String @id @default(cuid())
+  userId String
+  irysId String
+  url    String
+  order  Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_images")
+}
+
+enum ContractStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  RETRY
+}
+
+// 聊天会话模型
+model Conversation {
+  id            String    @id @default(cuid())
+  conversationId String   @unique // 基于参与者地址生成的唯一ID
+  userA         String    // 参与者A的地址
+  userB         String    // 参与者B的地址
+  lastMessageAt DateTime  @default(now())
+  messageCount  Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  messages      ChatMessage[]
+
+  @@map("conversations")
+  @@index([userA])
+  @@index([userB])
+  @@index([conversationId])
+}
+
+// 聊天消息模型
+model ChatMessage {
+  id              String       @id @default(cuid())
+  conversationId  String       // 会话ID
+  messageId       String       @unique // Irys上的消息ID
+  fromAddress     String       // 发送者地址
+  toAddress       String       // 接收者地址
+  content         String       // 消息内容
+  irysId          String       // Irys存储ID
+  transactionHash String?      // 交易哈希
+  blockNumber     BigInt?      // 区块号
+  timestamp       DateTime     // 消息时间戳
+  createdAt       DateTime     @default(now())
+
+  conversation    Conversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+
+  @@map("chat_messages")
+  @@index([conversationId])
+  @@index([fromAddress])
+  @@index([toAddress])
+  @@index([timestamp])
+}
+
+// Like 事件模型 - 缓存链上的 LikePaid 事件
+model LikeEvent {
+  id              String   @id @default(cuid())
+  liker           String   // 点赞者地址
+  creator         String   // 被点赞者地址
+  amount          String   // 点赞金额 (wei)
+  platformFee     String   // 平台费用
+  rewardShare     String   // 奖励池分成
+  transactionHash String   @unique // 交易哈希
+  blockNumber     BigInt   // 区块号
+  timestamp       DateTime @default(now()) // 事件时间戳
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("like_events")
+  @@index([liker])
+  @@index([creator])
+  @@index([blockNumber])
+  @@index([liker, creator]) // 复合索引，用于快速查询特定用户对
+  @@index([timestamp])
+}
+
+// Match 事件模型 - 缓存链上的 Matched 事件
+model MatchEvent {
+  id              String   @id @default(cuid())
+  userA           String   // 用户A地址
+  userB           String   // 用户B地址
+  latestAmount    String   // 最新金额 (wei)
+  transactionHash String   @unique // 交易哈希
+  blockNumber     BigInt   // 区块号
+  timestamp       DateTime @default(now()) // 事件时间戳
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("match_events")
+  @@index([userA])
+  @@index([userB])
+  @@index([blockNumber])
+  @@index([userA, userB]) // 复合索引，用于快速查询特定用户对
+  @@index([timestamp])
+}
+
+// 区块扫描进度 - 记录每个事件类型的扫描进度
+model ScanProgress {
+  id            String   @id @default(cuid())
+  eventType     String   @unique // 事件类型: "LikePaid", "Matched", "MessagePointer"
+  lastBlock     BigInt   // 最后扫描的区块号
+  lastUpdated   DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  @@map("scan_progress")
+  @@index([eventType])
+}

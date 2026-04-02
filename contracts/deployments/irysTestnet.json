@@ -1,0 +1,10 @@
+{
+  "network": "irysTestnet",
+  "contractAddress": "0xe6721569E34b53DD258E4ccA12A61C3388AA1b05",
+  "deployerAddress": "0x5a56f381c602aA9b6a223Bd5dF54cb4ea868533c",
+  "blockNumber": 32970,
+  "transactionHash": "0x602627fcc2f41a83cdcd1a87be1889025cfabebfacd14853e31debc39690f6c3",
+  "timestamp": 1760499660,
+  "gasUsed": "855336",
+  "gasPrice": "20000000000"
+}

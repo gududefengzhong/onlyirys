@@ -1,0 +1,10 @@
+{
+  "network": "hardhat",
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "deployerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "blockNumber": 1,
+  "transactionHash": "0xa86593e6f4df449c8ccfa7c989fcc07c61ac1b98c611e8f3f6fab6de26b5d5bf",
+  "timestamp": 1760004407,
+  "gasUsed": "776487",
+  "gasPrice": "1875000000"
+}

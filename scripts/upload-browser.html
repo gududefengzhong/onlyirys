@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload to Irys Testnet</title>
+    <script src="https://unpkg.com/@irys/web-upload"></script>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0f0f0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .link {
+            word-break: break-all;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .link a:hover {
+            text-decoration: underline;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📤 Upload top100.json to Irys Testnet</h1>
+        
+        <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+        <button id="uploadBtn" onclick="uploadFile()" disabled>Upload to Irys</button>
+        
+        <div id="status"></div>
+    </div>
+
+    <script>
+        let irys;
+        let walletAddress;
+
+        // Load top100.json data
+        let top100Data = null;
+
+        // Fetch the data
+        fetch('../top100.json')
+            .then(res => res.json())
+            .then(data => {
+                top100Data = data;
+                document.getElementById('status').innerHTML =
+                    `<div class="status success">✅ Loaded ${data.length} records from top100.json</div>`;
+            })
+            .catch(err => {
+                document.getElementById('status').innerHTML =
+                    `<div class="status error">❌ Failed to load top100.json: ${err.message}</div>`;
+            });
+
+        async function connectWallet() {
+            const statusDiv = document.getElementById('status');
+            const connectBtn = document.getElementById('connectBtn');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            try {
+                statusDiv.innerHTML = '<div class="status info">🔗 Connecting to wallet...</div>';
+                
+                if (!window.ethereum) {
+                    throw new Error('Please install MetaMask or another Web3 wallet');
+                }
+
+                // Request account access
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                walletAddress = accounts[0];
+                
+                statusDiv.innerHTML = `<div class="status success">✅ Connected: ${walletAddress}</div>`;
+                
+                connectBtn.disabled = true;
+                uploadBtn.disabled = false;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function uploadFile() {
+            const statusDiv = document.getElementById('status');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            try {
+                uploadBtn.disabled = true;
+                statusDiv.innerHTML = '<div class="status info">🚀 Initializing Irys...</div>';
+                
+                // Initialize Irys WebUploader
+                const WebUploader = window.WebIrys;
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                
+                irys = await WebUploader(WebEthereum).withProvider(provider);
+                await irys.ready();
+                
+                statusDiv.innerHTML += '<div class="status success">✅ Connected to Irys testnet</div>';
+                
+                // Prepare data
+                const fileContent = JSON.stringify(top100Data, null, 2);
+                const fileSize = new Blob([fileContent]).size;
+                
+                statusDiv.innerHTML += `<div class="status info">📊 File size: ${fileSize} bytes (${(fileSize/1024).toFixed(2)} KB)</div>`;
+                
+                // Get price
+                const price = await irys.getPrice(fileSize);
+                const priceEth = irys.utils.fromAtomic(price);
+                
+                statusDiv.innerHTML += `<div class="status info">💵 Upload cost: ${priceEth} ETH</div>`;
+                
+                // Upload
+                statusDiv.innerHTML += '<div class="status info">📤 Uploading to Irys...</div>';
+                
+                const tags = [
+                    { name: 'Content-Type', value: 'application/json' },
+                    { name: 'App-Name', value: 'OnlyIrys' },
+                    { name: 'File-Name', value: 'top100.json' },
+                    { name: 'Description', value: 'Top 100 Irys Network Users by Fees' },
+                    { name: 'Upload-Date', value: new Date().toISOString() }
+                ];
+                
+                const receipt = await irys.upload(fileContent, { tags });
+                
+                // Success!
+                const successHTML = `
+                    <div class="status success">
+                        <h3>✅ Upload Successful!</h3>
+                        <p><strong>Transaction ID:</strong> ${receipt.id}</p>
+                        <p><strong>Timestamp:</strong> ${new Date(receipt.timestamp).toLocaleString()}</p>
+                    </div>
+                    <div class="link">
+                        <strong>🔗 Irys Gateway:</strong><br>
+                        <a href="https://gateway.irys.xyz/${receipt.id}" target="_blank">
+                            https://gateway.irys.xyz/${receipt.id}
+                        </a>
+                    </div>
+                    <div class="link">
+                        <strong>🔗 Arweave Gateway:</strong><br>
+                        <a href="https://arweave.net/${receipt.id}" target="_blank">
+                            https://arweave.net/${receipt.id}
+                        </a>
+                    </div>
+                `;
+                
+                statusDiv.innerHTML = successHTML;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ Error: ${error.message}</div>`;
+                uploadBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
+

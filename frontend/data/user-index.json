@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "totalUsers": 1,
+  "users": [
+    {
+      "address": "0x41720fe6ca5706fc880296fec82a34290b85c9a7",
+      "profileId": "FabNcmWSddJuVkVQjeziLMkDTs5m3csmSqC8uwXG1ZsL",
+      "displayName": "you",
+      "tagline": "热爱 web3，期待心动",
+      "bio": "联系方式：@iswipe_demo",
+      "avatar": "https://gateway.irys.xyz/BQpp7XdLAFqsmXtSzt4NZXfnzghU7BRU9eF7N1Ai8V8N",
+      "minTip": "0.11",
+      "isActive": true,
+      "lastSeen": 1760162490494,
+      "createdAt": 1760162490494,
+      "updatedAt": 1760162490494
+    }
+  ],
+  "lastUpdated": 1760162490494
+}

@@ -1,0 +1,55 @@
+{
+  "name": "iswipe-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@irys/upload": "^0.0.15",
+    "@irys/upload-ethereum": "^0.0.16",
+    "@irys/web-upload": "^0.0.15",
+    "@irys/web-upload-ethereum": "^0.0.16",
+    "@prisma/client": "^6.17.1",
+    "@radix-ui/react-avatar": "^1.0.4",
+    "@rainbow-me/rainbowkit": "^2.1.5",
+    "@tailwindcss/line-clamp": "^0.4.4",
+    "@tanstack/react-query": "^5.90.2",
+    "browser-image-compression": "^2.0.2",
+    "classnames": "^2.3.2",
+    "dotenv": "^17.2.3",
+    "ethers": "^5.8.0",
+    "got": "^11.8.6",
+    "lucide-react": "^0.379.0",
+    "next": "^14.1.0",
+    "prisma": "^6.17.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "sonner": "^1.5.0",
+    "viem": "^2.19.8",
+    "wagmi": "^2.12.9"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "@vitest/coverage-v8": "^1.3.1",
+    "autoprefixer": "^10.4.17",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "^14.1.0",
+    "jsdom": "^27.0.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.3.1"
+  },
+  "optionalDependencies": {
+    "@vercel/kv": "^1.0.1",
+    "pino-pretty": "^13.1.1"
+  }
+}

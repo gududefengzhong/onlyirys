@@ -1,0 +1,52 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+/coverage
+artifacts/
+cache/
+typechain/
+typechain-types/
+
+# Hardhat files
+artifacts
+cache
+coverage
+
+# Environment variables - CRITICAL: Never commit these!
+.env
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Private keys and secrets - CRITICAL!
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+private/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+

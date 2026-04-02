@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 30%, #2a0a2a 70%, #0a0a0a 100%);
+  min-height: 100vh;
+}
+
+/* 恋爱主题动画 */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(5deg); }
+  75% { transform: rotate(-5deg); }
+}
+
+@keyframes rainbow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(236, 72, 153, 0.6), 0 0 60px rgba(168, 85, 247, 0.4); }
+}
+
+.heartbeat {
+  animation: heartbeat 2s ease-in-out infinite;
+}
+
+.float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.sparkle {
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.wiggle {
+  animation: wiggle 1s ease-in-out infinite;
+}
+
+.rainbow {
+  animation: rainbow 3s linear infinite;
+}
+
+.glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(45deg, #ec4899, #a855f7);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(45deg, #db2777, #9333ea);
+}
+
+/* RainbowKit 样式修复 */
+[data-rk] {
+  --rk-fonts-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* 确保 RainbowKit 弹窗在深色背景下正确显示 */
+div[data-rk] {
+  z-index: 99999 !important;
+  position: relative;
+}
+
+/* 修复弹窗背景遮罩 */
+div[data-rk] > div[style*="position: fixed"] {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+  backdrop-filter: blur(8px);
+  z-index: 99998 !important;
+}
+
+/* 确保弹窗内容正确显示 */
+div[data-rk] button {
+  font-family: inherit;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+/* 修复钱包选项的文字显示 */
+div[data-rk] [role="dialog"] {
+  font-family: inherit;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+}
+
+div[data-rk] [role="dialog"] * {
+  font-family: inherit !important;
+  pointer-events: auto !important;
+}
+
+/* 确保模态框可以点击 */
+div[data-rk] [role="dialog"] button,
+div[data-rk] [role="dialog"] a {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+/* 修复 SyncDaemon 组件的 z-index */
+.fixed.bottom-4.right-4 {
+  z-index: 50 !important;
+}
